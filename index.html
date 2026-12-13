@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; media-src blob:; style-src 'unsafe-inline'; script-src 'sha256-__HASH__'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>镜拍 Shotloom · 离线短片工作台</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#163d38"/><path d="M10 13L19 8 30 14 20 20Z M10 20L20 26 30 20 M10 26L20 32 30 26" fill="none" stroke="#d5f9a4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/></svg>Shotloom <em>镜拍</em></div>
+<div class="spacer"></div><span class="local"><i></i> 离线工作台</span>
+<nav><button id="new">新建</button><button id="demo">示例</button><button id="open">打开</button><button id="save">保存项目</button><button class="primary" id="out">导出短片 <b>↗</b></button></nav>
+</header>
+<main>
+<aside class="stack">
+  <div class="subhead cap">01 <span>分镜</span><span class="spacer"></span><small id="count"></small></div>
+  <input id="title" aria-label="短片名" maxlength="60" placeholder="短片名">
+  <div id="shots" aria-label="镜头列表"></div>
+  <button id="add">＋　添加镜头</button>
+  <div class="tools"><button id="up">↑ 上移</button><button id="down">↓ 下移</button><button id="del">移除</button></div>
+  <div class="bottom"><strong id="done"></strong><div id="meter"><div></div></div><small>项目文件保留分镜和设置。再次打开时，需重新选择本机素材。</small></div>
+</aside>
+<section class="monitor">
+  <div class="subhead cap">02 <span>预览</span><span class="spacer"></span><span class="ratio">9∶16</span><span class="ratio">30 FPS</span></div>
+  <div class="stage"><canvas id="screen" width="720" height="1280" aria-label="当前画面"></canvas></div>
+  <div class="transport"><button id="play" title="播放或暂停（空格）" aria-label="播放">▶</button><div class="bar"><div id="tracks"></div><input id="time" aria-label="时间轴" type="range" min="0" max="18" value="0" step="0.01"></div><output id="clock"></output></div>
+</section>
+<section class="editor">
+  <div class="subhead cap">03 <span>制作</span><span class="spacer"></span><span id="num"></span></div>
+  <div class="tabs"><button data-pane="direct" aria-pressed="true">镜头</button><button data-pane="edit">剪辑</button><button data-pane="global">全片</button><button data-pane="review" id="issues">复核</button></div>
+  <div id="direct" class="panel">
+    <div class="pair"><label>镜头名<input data-s="name" maxlength="36"></label><label>时长 · 秒<input data-s="seconds" type="number" min="1" max="10" step=".1"></label></div>
+    <div class="pair even"><label>运镜<select data-s="view" id="view"></select></label><label>表情<input data-s="expression" maxlength="360"></label></div>
+    <label>画面动作<textarea data-s="action" rows="2" maxlength="360"></textarea></label>
+    <label>台词 / 字幕<input data-s="line" maxlength="80" placeholder="留空则不显示"></label>
+    <div class="triple"><label>说话人<input data-s="speaker" maxlength="48"></label><label>开始 · 秒<input type="number" data-s="from" min="0" max="10" step=".1"></label><label>结束 · 秒<input type="number" data-s="to" min="0" max="10" step=".1"></label></div>
+    <button id="prompt" class="soft">查看本镜提示词 <span>↗</span></button>
+    <p class="hint">分镜文字用来写提示词。要换掉示例动画，请在「剪辑」中导入自己的视频或图片。</p>
+  </div>
+  <div id="edit" class="panel" hidden>
+    <label>画面来源<select data-s="art" id="art"></select></label>
+    <button class="soft" id="loadPic">＋　导入视频或图片</button>
+    <small id="whichPic"></small>
+    <div class="pair even"><label>素材入点 · 秒<input type="number" data-s="trim" min="0" max="3600" step=".1"></label><label>画面适配<select data-s="framing"><option value="cover">铺满裁切</option><option value="contain">完整显示</option></select></label></div>
+    <label class="check"><input type="checkbox" data-s="original"> 保留素材原声</label>
+    <hr><label>对白音轨</label>
+    <div class="tools"><button class="soft" id="loadVoice">＋　选择配音</button><button id="noVoice">移除配音</button></div>
+    <small id="whichVoice"></small>
+    <p class="hint">配音跟随本镜的台词开始时间，须在台词结束前播完。原视频按入点裁切，静态图片按所选运镜移动。暂不提供自动对口型。</p>
+  </div>
+  <div id="global" class="panel" hidden>
+    <label>角色与固定特征<textarea data-p="cast" rows="4" maxlength="640" placeholder="写下外形、服装、声音等跨镜头不变的细节"></textarea></label>
+    <label>全片画风与限制<textarea data-p="style" rows="3" maxlength="640"></textarea></label>
+    <label class="check"><input type="checkbox" data-p="music"> 原创配乐《夜信》</label>
+    <label class="check"><input type="checkbox" data-p="captions"> 在画面上显示字幕</label>
+    <p class="hint">角色与画风会写入每个镜头的提示词。导出复核包可取得无字幕参考帧、SRT 与 JSON 字幕。</p>
+  </div>
+  <div id="review" class="panel" hidden>
+    <label>本镜进度<select data-s="state" id="state"></select></label>
+    <label>本镜环境<textarea data-s="place" maxlength="360" rows="2"></textarea></label>
+    <label>本镜声音设计<input data-s="sound" maxlength="360"></label>
+    <div id="notes"></div>
+    <button id="reviewZip" class="soft">导出复核包　↓</button>
+    <p class="hint">请对照三帧检查角色和运镜，再播放全片复核口型、声音与转场。「已确认」由你标记。</p>
+  </div>
+  <div id="status" role="status"></div>
+</section>
+</main>
+<footer><span>SHOTLOOM　/　0.1.0</span><span>空格播放　·　← → 切换镜头　·　仅在本机处理</span><button id="about">使用说明与许可</button></footer>
+<input id="projectFile" type="file" accept=".json,application/json" hidden>
+<input id="picFile" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp" hidden>
+<input id="voiceFile" type="file" accept="audio/*" hidden>
+<dialog id="modal"><div class="heading"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div><div id="details"></div><div class="actions" id="actions"></div></dialog>
+<script>__JS__</script>
+</body></html>
